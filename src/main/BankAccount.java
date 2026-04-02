@@ -16,7 +16,23 @@ public class BankAccount {
         }
     }
 
+    public void withdraw(double amount) {
+        if (amount > 0 && amount <= this.balance){
+            this.balance -= amount;
+        } else {
+            throw new IllegalArgumentException();
+        }
+    }
+
     public double getBalance() {
         return this.balance;
+    }
+
+    public void collectFee(double fee) {
+        if (fee > 0 && fee <= this.balance) {
+            this.balance -= fee;
+        } else {
+            throw new IllegalArgumentException();
+        }
     }
 }
