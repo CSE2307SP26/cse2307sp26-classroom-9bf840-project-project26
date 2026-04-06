@@ -1,33 +1,51 @@
 package main;
 
+import java.util.HashMap;
 import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 2;
-	private static final int MAX_SELECTION = 2;
+    private static final int EXIT_SELECTION = 6;
+    private static final int MAX_SELECTION = 6;
 
-	private BankAccount userAccount;
+    private BankAccount userAccount;
+    private BankAccount secondAccount;
     private Scanner keyboardInput;
+
+    // Adding hashmap in order to keep track of multiple bank accounts
+    private HashMap<String, BankAccount> accounts;
+    private String currentAccountName;
 
     public MainMenu() {
         this.userAccount = new BankAccount();
+        this.secondAccount = new BankAccount();
         this.keyboardInput = new Scanner(System.in);
+
+        // Constructing hashmap, setting default bank account, and adding said bank
+        // account to hashmap
+        this.accounts = new HashMap<>();
+        this.currentAccountName = "default";
+        this.accounts.put(this.currentAccountName, this.userAccount);
+
     }
 
     public void displayOptions() {
         System.out.println("Welcome to the 237 Bank App!");
-        
-        System.out.println("1. Make a deposit");
-        System.out.println("2. Exit the app");
 
+        System.out.println("1. Make a deposit");
+        System.out.println("2. Make a withdrawal");
+        System.out.println("3. Make a transfer");
+        System.out.println("4. Create a new account");
+        System.out.println("5. Close an existing account");
+        System.out.println("6. Exit the app");
     }
 
     public int getUserSelection(int max) {
         int selection = -1;
-        while(selection < 1 || selection > max) {
+        while (selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
             selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
         }
         return selection;
     }
@@ -36,30 +54,172 @@ public class MainMenu {
         switch (selection) {
             case 1:
                 performDeposit();
+                break;
+
+            case 2:
+                performWithdrawal();
+                break;
+
+            case 3:
+                performTransfer();
+                break;
+
+            case 4:
+                performCreateAccount();
+                break;
+
+            case 5:
+                performCloseAccount();
+                break;
+
+            case 6:
+                System.out.println("Goodbye");
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    // Method to create a new account
+    public void performCreateAccount() {
+        try {
+            System.out.println("What would you like to name your new account?");
+            String accountName = keyboardInput.nextLine().trim();
+
+            System.out.print("How much would you like to deposit: ");
+            double initialBalance = keyboardInput.nextDouble();
+            keyboardInput.nextLine();
+
+            createAccount(accountName, initialBalance);
+            System.out.println("You are now using the " + accountName
+                    + " account with a balance of $" + userAccount.getBalance());
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void createAccount(String accountName, double initialBalance) {
+        if (accountName.isEmpty()) {
+            throw new IllegalArgumentException("Account name cannot be empty.");
+        }
+        if (accounts.containsKey(accountName)) {
+            throw new IllegalArgumentException("Account name already exists.");
+        }
+        if (initialBalance < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative.");
+        }
+
+        BankAccount newAccount = new BankAccount();
+        newAccount.deposit(initialBalance);
+        accounts.put(accountName, newAccount);
+        userAccount = newAccount;
+        currentAccountName = accountName;
+    }
+
+    // Method to close an account
+    public void performCloseAccount() {
+        try {
+            System.out.println("Which account would you like to close?");
+            String accountName = keyboardInput.nextLine().trim();
+
+            if (accountName.isEmpty()) {
+                throw new IllegalArgumentException("Account name cannot be empty.");
+            }
+            if (accountName.equals(currentAccountName)) {
+                String switchToAccount = promptForSwitchAccount(accountName);
+                userAccount = accounts.get(switchToAccount);
+                currentAccountName = switchToAccount;
+                System.out.println("You are now using the " + switchToAccount + " account.");
+            }
+
+            closeAccount(accountName);
+            System.out.println("Account " + accountName + " has been closed.");
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void closeAccount(String accountName) {
+        if (!accounts.containsKey(accountName)) {
+            throw new IllegalArgumentException("Account " + accountName + " does not exist.");
+        }
+        if (accounts.size() == 1) {
+            throw new IllegalArgumentException(
+                    "You cannot close your last account. Please create a new one before trying again.");
+        }
+
+        accounts.remove(accountName);
+    }
+
+    public String promptForSwitchAccount(String accountName) {
+        System.out.println("You are currently using this account and cannot close it before switching to a new one.");
+
+        while (true) {
+            System.out.print("Enter the name of the account you'd like to switch to: ");
+            String switchToAccount = keyboardInput.nextLine().trim();
+
+            if (switchToAccount.isEmpty()) {
+                System.out.println("Account name cannot be empty.");
+            } else if (switchToAccount.equals(accountName)) {
+                System.out.println("You cannot switch to the account you are closing.");
+            } else if (!accounts.containsKey(switchToAccount)) {
+                System.out.println("Account " + switchToAccount + " does not exist.");
+            } else {
+                return switchToAccount;
+            }
         }
     }
 
     public void performDeposit() {
         double depositAmount = -1;
-        while(depositAmount < 0) {
+        while (depositAmount < 0) {
             System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
+            depositAmount = keyboardInput.nextDouble();
         }
         userAccount.deposit(depositAmount);
     }
 
+    public void performTransfer() {
+        double transferAmount = -1;
+        while (transferAmount < 0) {
+            System.out.println("How much money would you like transfer: ");
+            transferAmount = keyboardInput.nextInt();
+
+        }
+        Transfer.transferService(userAccount, secondAccount, transferAmount);
+    }
+
+    public void performWithdrawal() {
+        double withdrawlAmount = -1;
+
+        while (withdrawlAmount < 0) {
+            System.out.println("How much would you like to withdrawl: ");
+            withdrawlAmount = keyboardInput.nextDouble();
+        }
+
+        Withdrawal.withdrawlMoney(userAccount, withdrawlAmount);
+    }
+
     public void run() {
         int selection = -1;
-        while(selection != EXIT_SELECTION) {
+        while (selection != EXIT_SELECTION) {
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
         }
     }
 
+    public HashMap<String, BankAccount> getAccounts() {
+        return accounts;
+    }
+
+    public String getCurrentAccountName() {
+        return currentAccountName;
+    }
+
     public static void main(String[] args) {
         MainMenu bankApp = new MainMenu();
         bankApp.run();
     }
-
 }
