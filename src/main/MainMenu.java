@@ -4,62 +4,84 @@ import java.util.Scanner;
 
 public class MainMenu {
 
-    private static final int EXIT_SELECTION = 2;
-	private static final int MAX_SELECTION = 2;
+    private static final int ROLE_EXIT_SELECTION = 3;
+    private static final int ROLE_MAX_SELECTION = 3;
 
-	private BankAccount userAccount;
+    private Bank bank;
+    private Customer customer;
     private Scanner keyboardInput;
 
     public MainMenu() {
-        this.userAccount = new BankAccount();
+        this.bank = new Bank();
+        this.customer = new Customer();
         this.keyboardInput = new Scanner(System.in);
     }
 
-    public void displayOptions() {
+    public void displayRoleOptions() {
         System.out.println("Welcome to the 237 Bank App!");
-        
-        System.out.println("1. Make a deposit");
-        System.out.println("2. Exit the app");
-
+        System.out.println("1. Bank customer");
+        System.out.println("2. Bank administrator");
+        System.out.println("3. Exit the app");
     }
 
     public int getUserSelection(int max) {
         int selection = -1;
-        while(selection < 1 || selection > max) {
+        while (selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
             selection = keyboardInput.nextInt();
+            keyboardInput.nextLine();
         }
         return selection;
     }
 
-    public void processInput(int selection) {
-        switch (selection) {
-            case 1:
-                performDeposit();
-        }
-    }
+    public void makeCustomerDetails() {
+        System.out.print("Enter username: ");
+        String userName = keyboardInput.nextLine();
 
-    public void performDeposit() {
-        double depositAmount = -1;
-        while(depositAmount < 0) {
-            System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
-        }
-        userAccount.deposit(depositAmount);
+        System.out.print("Enter birth year: ");
+        int userBirthYear = keyboardInput.nextInt();
+        keyboardInput.nextLine();
+
+        System.out.print("Enter User PIN: ");
+        String pin = keyboardInput.nextLine();
+
+        customer.setUserName(userName);
+        customer.setUserBirthYear(userBirthYear);
+        customer.setPin(pin);
     }
 
     public void run() {
         int selection = -1;
-        while(selection != EXIT_SELECTION) {
-            displayOptions();
-            selection = getUserSelection(MAX_SELECTION);
-            processInput(selection);
+
+        while (selection != ROLE_EXIT_SELECTION) {
+            displayRoleOptions();
+            selection = getUserSelection(ROLE_MAX_SELECTION);
+
+            switch (selection) {
+                case 1:
+                    makeCustomerDetails();
+                    CustomerMenu customerMenu = new CustomerMenu(bank, customer, keyboardInput);
+                    customerMenu.runCustomerMenu();
+                    break;
+                case 2:
+                    AdminMenu adminMenu = new AdminMenu(bank, customer, keyboardInput);
+                    adminMenu.runAdminMenu();
+                    break;
+                case 3:
+                    System.out.println("Goodbye!");
+                    break;
+                default:
+                    System.out.println("Invalid selection.");
+                    break;
+            }
         }
     }
+    
 
     public static void main(String[] args) {
         MainMenu bankApp = new MainMenu();
         bankApp.run();
+        // bankApp.keyboardInput.close();
     }
-
 }
+
