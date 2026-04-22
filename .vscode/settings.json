@@ -1,0 +1,10 @@
+{
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.outputPath": "out/vscode-bin",
+    "java.project.referencedLibraries": [
+        "test-lib\\**\\*.jar",
+        "test-lib/**/*.jar"
+    ]
+}
