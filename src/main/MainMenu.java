@@ -3,29 +3,42 @@ package main;
 import java.util.Scanner;
 
 public class MainMenu {
+    private static final int EXIT_SELECTION = 10;
+    private static final int MAX_SELECTION = 10086;
 
-    private static final int EXIT_SELECTION = 2;
-	private static final int MAX_SELECTION = 2;
-
-	private BankAccount userAccount;
     private Scanner keyboardInput;
+    private Bank bank;
+    private CustomerMenu customerMenu;
+    private AdminMenu adminMenu;
 
     public MainMenu() {
-        this.userAccount = new BankAccount();
         this.keyboardInput = new Scanner(System.in);
+        this.bank = new Bank();
+        this.customerMenu = new CustomerMenu(keyboardInput, bank);
+        this.adminMenu = new AdminMenu(keyboardInput, bank);
     }
 
     public void displayOptions() {
+        System.out.println();
         System.out.println("Welcome to the 237 Bank App!");
-        
+        System.out.println("Current account: " + bank.getCurrentAccount().getAccountName()+ " (" + bank.getCurrentAccount().getAccountType() + ")");
+        System.out.println("Admin mode: " + (adminMenu.isAdminMode() ? "ON" : "OFF"));
+        System.out.println();
         System.out.println("1. Make a deposit");
-        System.out.println("2. Exit the app");
-
+        System.out.println("2. Make a withdraw");
+        System.out.println("3. Check balance");
+        System.out.println("4. View transaction history");
+        System.out.println("5. Create new account");
+        System.out.println("6. Switch account");
+        System.out.println("7. Close current account");
+        System.out.println("8. Transfer money to another account");
+        System.out.println("9. Enter administrator mode");
+        System.out.println("10. Exit the app");
     }
 
     public int getUserSelection(int max) {
         int selection = -1;
-        while(selection < 1 || selection > max) {
+        while (selection < 1 || selection > max) {
             System.out.print("Please make a selection: ");
             selection = keyboardInput.nextInt();
         }
@@ -35,22 +48,44 @@ public class MainMenu {
     public void processInput(int selection) {
         switch (selection) {
             case 1:
-                performDeposit();
+                customerMenu.performDeposit();
+                break;
+            case 2:
+                customerMenu.performWithdraw();
+                break;
+            case 3:
+                customerMenu.checkBalance();
+                break;
+            case 4:
+                customerMenu.viewTransactionHistory();
+                break;
+            case 5:
+                customerMenu.createAccount();
+                break;
+            case 6:
+                customerMenu.changeCurrentAccount();
+                break;
+            case 7:
+                customerMenu.closeCurrentAccount();
+                break;
+            case 8:
+                customerMenu.transferMoney();
+                break;
+            case 9:
+                adminMenu.toggleAdminMode();
+                break;
+            case 10:
+                System.out.println("Goodbye!");
+                break;
+            default:
+                System.out.println("Invalid selection.");
+                break;
         }
-    }
-
-    public void performDeposit() {
-        double depositAmount = -1;
-        while(depositAmount < 0) {
-            System.out.print("How much would you like to deposit: ");
-            depositAmount = keyboardInput.nextInt();
-        }
-        userAccount.deposit(depositAmount);
     }
 
     public void run() {
         int selection = -1;
-        while(selection != EXIT_SELECTION) {
+        while (selection != EXIT_SELECTION) {
             displayOptions();
             selection = getUserSelection(MAX_SELECTION);
             processInput(selection);
@@ -61,5 +96,4 @@ public class MainMenu {
         MainMenu bankApp = new MainMenu();
         bankApp.run();
     }
-
 }
